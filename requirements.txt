@@ -1,0 +1,33 @@
+# Core
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+
+# Computer Vision
+opencv-python>=4.8.0
+Pillow>=10.0.0
+ultralytics>=8.0.200         # YOLOv8
+
+# Data
+numpy>=1.24.0
+pandas>=2.0.0
+openpyxl>=3.1.0              # Read AR_metadata.xlsx
+scikit-learn>=1.3.0
+
+# Tracking
+supervision>=0.18.0           # ByteTrack is bundled in supervision
+
+# Dashboard
+streamlit>=1.28.0
+plotly>=5.17.0
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+pyyaml>=6.0.1
+loguru>=0.7.0
+rich>=13.0.0                  # Pretty terminal output
+
+# Evaluation
+pycocotools>=2.0.7
+
