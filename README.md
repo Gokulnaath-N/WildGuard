@@ -1,350 +1,559 @@
-🐾 NeuroWild-AI
+# 🐘 WildGuard-AI
 
-Real-Time Deep Spatial-Temporal Animal Monitoring and Behavioral Analysis System
+<div align="center">
 
-[![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
+### Real-Time AI-Powered Animal Monitoring & Behavioral Intelligence System
 
-NeuroWild-AI is a production-ready computer vision pipeline that performs real-time multi-object tracking and temporal 3D action recognition to automatically flag critical behavioral anomalies in wildlife.
+Advanced computer vision pipeline for wildlife surveillance, animal behavior understanding, action recognition, and intelligent real-time alert generation.
 
-🎥 [View Demo Video](https://example.com/demo) | 📄 [Read Architecture Docs](docs/architecture.md) | 📊 [View Model Checkpoints](models/)
+![Python](https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge\&logo=python)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-red?style=for-the-badge\&logo=pytorch)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Object%20Detection-green?style=for-the-badge)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-orange?style=for-the-badge\&logo=opencv)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-ff4b4b?style=for-the-badge\&logo=streamlit)
+![CUDA](https://img.shields.io/badge/CUDA-GPU%20Acceleration-76B900?style=for-the-badge\&logo=nvidia)
 
-## Table of Contents
+</div>
 
-- [📖 Problem Statement](#-1-problem-statement)
-- [🌍 Project Vision](#-2-project-vision)
-- [✨ Core Features](#-3-core-features)
-- [🏗️ System Architecture](#️-4-system-architecture)
-- [🔬 Technical Details](#-5-technical-details)
-- [📊 Dataset](#-6-dataset)
-- [📂 Project Structure](#-7-project-structure)
-- [⚙️ Installation & Setup](#️-8-installation--setup)
-- [🚀 Usage](#-9-usage)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
+---
 
-## 📖 1. Problem Statement
+# 📌 Overview
 
-Monitoring animals in zoological enclosures, rescue centers, and protected habitats is a critical yet highly manual process. Traditional surveillance systems rely on human observation, which suffers from fundamental limitations:
+WildGuard-AI is a research-driven real-time animal monitoring and behavioral analysis system designed for intelligent zoo surveillance and wildlife monitoring.
 
-- **Human Fatigue & Attention Decay**: Continuous monitoring across multiple camera feeds leads to missed critical events.
-- **Latency in Emergency Response**: Sudden health events (e.g., unexpected collapse, aggressive encounters, or prolonged lethargy) require immediate intervention, which retrospective video analysis cannot provide.
-- **Subtle Behavioral Shifts**: Identifying an animal that is resting naturally versus one that is immobilized due to sickness or heat exhaustion requires continuous, context-aware temporal analysis.
+The system combines:
 
-NeuroWild-AI addresses this by shifting surveillance from passive recording to active, AI-driven behavioral understanding.
+* Real-time animal detection
+* Multi-object tracking
+* Temporal action recognition
+* Behavioral understanding
+* Intelligent alert generation
+* Live dashboard monitoring
 
-## 🌍 2. Project Vision
+using modern computer vision and deep learning architectures.
 
-The long-term vision of NeuroWild-AI is to provide an open-source, scalable, Edge-AI deployable framework for global wildlife conservation and zoo management. We aim to:
+The project is inspired by modern video understanding pipelines used in surveillance AI, autonomous monitoring systems, and wildlife conservation research.
 
-- Establish a zero-latency early warning system for endangered species protection.
-- Enable autonomous smart conservation systems capable of operating on edge devices (NVIDIA Jetson) in remote habitats.
-- Democratize access to advanced ethological AI modeling for biological researchers and veterinarians.
+---
 
-## ✨ 3. Core Features
+# 🌍 Problem Statement
 
-- **Real-Time Detection**: Low-latency animal localization using custom-trained YOLOv8 medium (YOLOv8m).
-- **Persistent Multi-Object Tracking**: Identity preservation across frames, occlusions, and varying lighting using ByteTrack.
-- **Deep Temporal Behavior Recognition**: Sliding-window 3D CNNs (ResNet3D/VideoMAE) extracting spatial-temporal features to classify complex actions (e.g., walking, pacing, lying down, attacking).
-- **Intelligent Alert Engine**: Rule-based anomaly detection applying deterministic heuristics (time thresholds, bounding box velocity) to infer health states.
-- **Telemetry Dashboard**: A Streamlit-powered command center visualizing live streams, ID-specific behavioral states, and historical event logging.
-- **Hardware Acceleration**: Fully optimized for NVIDIA RTX series via CUDA & cuDNN with a modular pipeline designed for multi-threading.
+Traditional animal monitoring systems rely heavily on:
 
-## 🏗️ 4. System Architecture
+* manual observation
+* CCTV monitoring
+* delayed reporting
+* human attention
+* limited behavioral analytics
 
-The system follows a highly modular, decoupled pipeline architecture allowing for individual component upgrades without breaking downstream processes.
+These approaches are:
 
-### Pipeline Flowchart
+* time consuming
+* error prone
+* difficult to scale
+* ineffective for continuous monitoring
 
-```mermaid
-graph TD
-    subgraph Input Layer
-        A[Live Camera Feed / RTSP] --> B[Frame Extraction]
-    end
+WildGuard-AI aims to solve these challenges using:
 
-    subgraph Spatial Engine
-        B --> C[YOLOv8m Object Detection]
-        C -->|Bounding Boxes & Conf| D[ByteTrack Tracking Algorithm]
-        D -->|Assigned IDs| E[Frame Cropper & Tracker Registry]
-    end
+* computer vision
+* action recognition
+* real-time video intelligence
+* automated monitoring pipelines
 
-    subgraph Temporal Engine
-        E -->|Buffered sequence t-16 to t| F[3D CNN Feature Extractor]
-        F --> G[Fully Connected Classifier]
-        G -->|Behavior Class| H[Behavior Registry]
-    end
+The system continuously analyzes live video feeds and understands animal movement and behaviors in real time.
 
-    subgraph Logic & Alert Engine
-        H --> I{Anomaly Rule Evaluator}
-        I -->|Triggers Rule| J[Alert Generator]
-        I -->|Normal| K[State Updater]
-    end
+---
 
-    subgraph Presentation Layer
-        J --> L[(JSONL Event Log)]
-        K --> L
-        L --> M[Streamlit Dashboard]
-        B -->|Raw Video| M
-    end
+# 🎯 Project Goals
 
-    classDef core fill:#2b2d42,stroke:#8d99ae,stroke-width:2px,color:#fff;
-    classDef model fill:#d90429,stroke:#ef233c,stroke-width:2px,color:#fff;
-    classDef ui fill:#003049,stroke:#0077b6,stroke-width:2px,color:#fff;
-    
-    class C,F,G model;
-    class A,M,L ui;
-    class D,E,H,I,J,K core;
-```
+The system is designed to:
 
-### Data Preparation Workflow
+✅ Detect animals in real time
+
+✅ Track individual animals across frames
+
+✅ Recognize animal behaviors from video clips
+
+✅ Identify abnormal activity patterns
+
+✅ Generate intelligent alerts
+
+✅ Visualize analytics through a Streamlit dashboard
+
+✅ Support scalable future deployment
+
+---
+
+# 🧠 Core Features
+
+| Feature               | Description                                       |
+| --------------------- | ------------------------------------------------- |
+| Real-Time Detection   | Detect elephant, tiger, and deer using YOLOv8     |
+| Multi-Object Tracking | Track persistent animal identities                |
+| Action Recognition    | Understand behaviors using temporal deep learning |
+| Intelligent Alerts    | Detect abnormal or risky activities               |
+| Streamlit Dashboard   | Real-time monitoring UI                           |
+| GPU Acceleration      | NVIDIA CUDA acceleration support                  |
+| Modular Architecture  | Production-style scalable codebase                |
+| Dataset Analytics     | Deep dataset understanding pipeline               |
+| Video Processing      | Temporal frame sampling and clip generation       |
+| Logging System        | Monitoring and experiment tracking                |
+
+---
+
+# 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
-    A[Raw Animal Kingdom Dataset] --> B[Inspect Raw Data<br/>scripts/00_inspect_raw_data.py]
-    B --> C[Verify Metadata<br/>scripts/01_verify_metadata.py]
-    C --> D[Dump Action Labels<br/>scripts/02_dump_action_labels.py]
-    D --> E[Build Dataset Splits<br/>scripts/03_build_dataset.py]
-    E --> F[Prepare Detection Data<br/>scripts/04_prepare_detection_data.py]
-    F --> G[Select Annotation Subset<br/>scripts/05_select_annotation_subset.py]
-    G --> H[Annotate in Roboflow<br/>Manual Step]
-    H --> I[Inspect Zips<br/>scripts/10_inspect_zips.py]
-    I --> J[Merge and Prepare<br/>scripts/11_merge_and_prepare.py]
-    J --> K[Fix Missing Labels<br/>scripts/11c_fix_missing_labels.py<br/>scripts/11d_final_fix.py]
-    K --> L[Train Detector<br/>scripts/12_train_detector.py]
-    L --> M[Trained Models Ready]
+    A[Live Camera Feed] --> B[Frame Extraction]
+    B --> C[YOLOv8 Detection]
+    C --> D[Multi-Object Tracking]
+    D --> E[Clip Buffer Generation]
+    E --> F[3D CNN Action Recognition]
+    F --> G[Behavior Analysis]
+    G --> H[Alert Engine]
+    H --> I[Streamlit Dashboard]
 ```
 
-## 🔬 5. Technical Details
+---
 
-### 5.1 Detection Layer (YOLOv8m)
+# 🔬 AI Pipeline
 
-We utilize Ultralytics YOLOv8m due to its state-of-the-art balance between mean Average Precision (mAP) and inference speed on desktop-class GPUs. The model regresses bounding box coordinates $(x, y, w, h)$ and outputs objectness scores. The network was fine-tuned specifically to handle the high occlusion and camouflaging commonly seen in wildlife environments.
-
-### 5.2 Tracking Layer (ByteTrack)
-
-Detecting an animal in a single frame is insufficient for behavioral analysis; identity must persist over time. We implement ByteTrack, which utilizes both high-score and low-score detection boxes. By associating almost every detection box instead of discarding low-confidence ones, ByteTrack mitigates broken trajectories and identity switches (ID-switches) during partial occlusion. The underlying association relies on the Hungarian algorithm and Kalman Filters for motion state estimation.
-
-### 5.3 Action Recognition Layer (Temporal Learning)
-
-Behaviors are not static; they exist across the dimension of time $t$.
-
-- **Temporal Frame Sampling**: We maintain a rolling buffer (e.g., 16 frames per ID). The system crops the animal using the tracked bounding box, resizes it to $112 \times 112$, and stacks the frames into a 4D tensor: $(Batch, Channels, Time, Height, Width)$.
-
-- **3D CNN**: We employ a pre-trained ResNet3D-18 (or alternatively, VideoMAE). The 3D convolutions capture both spatial features (what the animal looks like) and temporal features (how its limbs move). We freeze the deep hierarchical layers and fine-tune the final fully connected layers on our targeted behavior classes.
-
-### 5.4 Intelligent Alert Engine
-
-The behavior classifier outputs discrete labels (e.g., Lying Down). The Alert Engine bridges the gap between raw behavior and critical medical/safety states using deterministic heuristics.
-
-- **Prolonged Inactivity Check**: If $Class_{t} == \text{'Lying\_Down'}$ and $\Delta t_{state} > \text{Threshold}_{safe}$, an anomaly alert is raised.
-- **Sudden Fall Check**: Analyzes the bounding box aspect ratio $\frac{w}{h}$ and centroid velocity $\vec{v}_{centroid}$. A rapid transition from vertical to horizontal aspect ratio combined with high downward velocity triggers a CRITICAL fall alert.
-
-## 📊 6. Dataset
-
-This project leverages the prestigious Animal Kingdom Dataset (CVPR 2022) by SUTD, specifically tailored for long-tailed distribution multi-label action recognition.
-
-- **Scale**: Extracted from 30K video sequences containing >850 unique species.
-- **Strategy**: We heavily filtered the dataset to isolate sequences relevant to our target species (e.g., elephants) and mapped the 140 fine-grained actions to 25 generalized behavioral states applicable to zoological monitoring.
-- **Annotations**: Parsed from the Charades .csv format (clip_id, clip_number, frame_number, action_labels).
-
-## 📂 7. Project Structure
-
-```
-NeuroWild-AI/
-├── 📁 config/
-│   ├── system_config.yaml         # Global thresholds, hyperparameters
-│   └── class_mappings.json        # Mapping Animal Kingdom IDs to target classes
-├── 📁 data/
-│   ├── 📁 raw/                    # Original Animal Kingdom zip extracts
-│   ├── 📁 processed/              # Cropped frames and JSONL sequences
-│   └── dataset.yaml               # YOLO dataset configuration
-├── 📁 models/
-│   ├── 📁 detection/              # YOLOv8m weights (.pt)
-│   └── 📁 behavior/               # 3D CNN weights (.pth)
-├── 📁 src/
-│   ├── 📁 data_pipeline/          # Parsing, frame extraction, augmentation
-│   ├── 📁 core/
-│   │   ├── detector.py            # YOLO inference wrapper
-│   │   ├── tracker.py             # ByteTrack integration
-│   │   ├── action_recognizer.py   # 3D CNN inference and buffering
-│   │   └── alert_engine.py        # Anomaly heuristics and logic
-│   └── 📁 ui/
-│       └── app.py                 # Streamlit dashboard application
-├── 📁 logs/                       # JSONL event logs and system metrics
-├── 📄 inference_pipeline.py       # Main asynchronous run loop
-├── 📄 requirements.txt            # Python dependencies
-└── 📄 README.md                   # System documentation
+```mermaid
+flowchart LR
+    A[Video Stream] --> B[Frame Sampling]
+    B --> C[Object Detection]
+    C --> D[Tracking]
+    D --> E[Temporal Clips]
+    E --> F[Behavior Model]
+    F --> G[Predicted Actions]
+    G --> H[Alert System]
 ```
 
-## ⚙️ 8. Installation & Setup
+---
 
-### Requirements
+# 🧠 Detection Layer
 
-- Ubuntu 20.04+ or Windows 11
-- NVIDIA GPU (RTX 3060/4060/5060 or higher recommended)
-- CUDA Toolkit 11.8+
-- Python 3.10+
+WildGuard-AI uses YOLOv8 for real-time animal detection.
 
-### Step-by-Step Guide
+The detector is responsible for:
+
+* locating animals
+* generating bounding boxes
+* identifying species
+* enabling tracking
+
+YOLOv8 was selected because of:
+
+* real-time inference speed
+* strong accuracy
+* PyTorch integration
+* scalable architecture
+* ease of deployment
+
+---
+
+# 🎥 Action Recognition Layer
+
+Unlike image classification systems, WildGuard-AI understands behavior from video sequences.
+
+The system processes:
+
+```text
+(C, T, H, W)
+```
+
+Where:
+
+* C = Channels
+* T = Temporal Frames
+* H = Height
+* W = Width
+
+The behavior recognition pipeline:
+
+```text
+Video
+ ↓
+Frames
+ ↓
+Temporal Clips
+ ↓
+3D CNN
+ ↓
+Behavior Prediction
+```
+
+Current behaviors:
+
+* Walking
+* Running
+* Eating
+* Standing
+* Fighting
+
+---
+
+# 🔄 Multi-Object Tracking
+
+Tracking is performed using ByteTrack / DeepSORT.
+
+Tracking allows the system to:
+
+* maintain consistent IDs
+* follow animal movement
+* analyze long-term behavior
+* avoid duplicate detections
+
+Example:
+
+```text
+Elephant #1
+Tiger #2
+Deer #3
+```
+
+---
+
+# 🚨 Alert Engine
+
+The alert system analyzes:
+
+* inactivity duration
+* sudden aggressive movement
+* unusual behavior patterns
+* abnormal trajectories
+
+Example:
+
+```python
+if aggressive_behavior:
+    trigger_alert()
+```
+
+Future upgrades:
+
+* SMS alerts
+* Email notifications
+* Mobile alerts
+* Edge-device warning systems
+
+---
+
+# 📂 Dataset
+
+## Primary Dataset
+
+Animal Kingdom Dataset:
+
+[https://github.com/sutdcv/Animal-Kingdom](https://github.com/sutdcv/Animal-Kingdom)
+
+The dataset contains:
+
+* 850+ species
+* 30K+ video clips
+* action recognition annotations
+* pose estimation labels
+* video grounding tasks
+
+---
+
+# 🐘 Selected Species (MVP)
+
+Initial implementation focuses on:
+
+* Elephant
+* Tiger
+* Deer
+
+The dataset is filtered to create a lightweight and focused MVP training pipeline.
+
+---
+
+# 📊 Dataset Engineering Pipeline
+
+```mermaid
+flowchart TD
+    A[Animal Kingdom Dataset] --> B[Annotation Parsing]
+    B --> C[Species Filtering]
+    C --> D[Frame Extraction]
+    D --> E[YOLO Dataset Generation]
+    E --> F[Training Pipeline]
+```
+
+---
+
+# 🗂️ Project Structure
+
+```text
+WildGuard-AI/
+│
+├── configs/
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   ├── interim/
+│   └── annotations/
+│
+├── models/
+│
+├── notebooks/
+│
+├── research/
+│
+├── scripts/
+│   ├── 01_explore_dataset.py
+│   ├── 02_filter_species.py
+│   ├── 03_prepare_detection_data.py
+│   ├── 04_train_detector.py
+│   ├── 05_evaluate_detector.py
+│   ├── 06_prepare_behavior_data.py
+│   ├── 07_train_behavior_classifier.py
+│   └── 08_run_inference.py
+│
+├── src/
+│   ├── data/
+│   ├── detection/
+│   ├── tracking/
+│   ├── behavior/
+│   ├── alerts/
+│   ├── dashboard/
+│   └── visualization/
+│
+├── tests/
+├── logs/
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+---
+
+# ⚙️ Installation
+
+## Clone Repository
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/YourOrg/NeuroWild-AI.git
-cd NeuroWild-AI
+git clone https://github.com/Gokulnaath-N/WildGuard.git
+cd WildGuard
+```
 
-# 2. Create and activate a virtual environment
-conda create -n neurowild python=3.10 -y
-conda activate neurowild
+---
 
-# 3. Install PyTorch with CUDA support (Adjust for your CUDA version)
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+## Create Virtual Environment
 
-# 4. Install project dependencies
+```bash
+python -m venv venv
+```
+
+Activate:
+
+```bash
+venv\Scripts\activate
+```
+
+---
+
+## Install Dependencies
+
+```bash
 pip install -r requirements.txt
-
-# 5. Download model weights (Requires setting up credentials if hosted remotely)
-bash scripts/download_weights.sh
 ```
 
-## 🚀 9. Usage
+---
 
-### Training Pipelines
+# 🚀 Training Pipeline
 
-The training phase is split into two distinct regimes: Spatial (YOLO) and Temporal (3D CNN).
+## Step 1 — Explore Dataset
 
 ```bash
-# Train the YOLOv8 Object Detector
-yolo task=detect mode=train model=yolov8m.pt data=data/dataset.yaml epochs=50 imgsz=640
-
-# Train the 3D CNN Action Recognizer
-python src/data_pipeline/train_action.py --epochs 40 --batch_size 16 --learning_rate 0.001
+python scripts/01_explore_dataset.py
 ```
 
-### Real-Time Inference & Dashboard
+---
 
-To launch the end-to-end inference pipeline and the Streamlit command center:
+## Step 2 — Filter Species
 
 ```bash
-# Run the inference pipeline
-python inference_pipeline.py --input rtsp://your-camera-stream
-
-# In a separate terminal, launch the dashboard
-streamlit run src/ui/app.py
+python scripts/02_filter_species.py
 ```
 
-## 🤝 Contributing
+---
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
+## Step 3 — Prepare YOLO Dataset
 
-## 📄 License
+```bash
+python scripts/03_prepare_detection_data.py
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+---
 
-# Start the backend inference engine (processes RTSP/MP4 to JSONL)
-python inference_pipeline.py --source data/test_video.mp4 --conf 0.5
+## Step 4 — Train YOLOv8 Detector
 
-# In a new terminal, launch the Streamlit Dashboard
-streamlit run src/ui/app.py
+```bash
+python scripts/04_train_detector.py
+```
 
+---
 
-🖥️ 10. Streamlit Dashboard Capabilities
+## Step 5 — Train Behavior Model
 
-The Streamlit UI serves as the primary observation deck, specifically designed for rapid human-in-the-loop assessment:
+```bash
+python scripts/07_train_behavior_classifier.py
+```
 
-Live Feed Overlay: Displays the raw video augmented with bounding boxes, ByteTrack IDs, and current behavior predictions.
+---
 
-Behavior Status Matrix: Real-time data cards showing the operational state of every tracked ID in the scene.
+# 🎮 Real-Time Inference
 
-Alert Stream: A rolling log of generated alerts (Warnings & Critical) pushed asynchronously from the Alert Engine.
+Run live monitoring:
 
-Historical Analytics: Visual charts plotting activity levels and specific event timelines for post-incident review.
+```bash
+python scripts/08_run_inference.py
+```
 
-📈 11. Performance Metrics
+Pipeline:
 
-Subsystem
+```text
+Camera Feed
+ ↓
+Detection
+ ↓
+Tracking
+ ↓
+Action Recognition
+ ↓
+Alert Generation
+ ↓
+Dashboard Visualization
+```
 
-Metric
+---
 
-Value
+# 📈 Streamlit Dashboard
 
-Environment
+Features:
 
-Object Detection (YOLOv8m)
+* live video monitoring
+* bounding box visualization
+* behavior analytics
+* alert history
+* detection statistics
+* real-time FPS monitoring
 
-mAP@0.5
+Launch:
 
-0.892
+```bash
+streamlit run app.py
+```
 
-Custom Validation Set
+---
 
-Multi-Object Tracking
+# 🧪 Current Research Focus
 
-MOTA
+Current engineering focus areas:
 
-0.781
+* Temporal learning
+* 3D CNN architectures
+* Wildlife action recognition
+* Efficient real-time inference
+* Multi-object tracking stability
+* Behavior anomaly detection
 
-Animal Kingdom Subset
+---
 
-Action Recognition (3D CNN)
+# 📊 Performance Metrics
 
-Accuracy
+| Component          | Metric              |
+| ------------------ | ------------------- |
+| YOLOv8 Detection   | mAP                 |
+| Tracking           | ID Stability        |
+| Action Recognition | Accuracy / mAP      |
+| Inference          | FPS                 |
+| Alerts             | False Positive Rate |
 
-0.814
+---
 
-Animal Kingdom (Targeted 25 Classes)
+# 🔮 Future Improvements
 
-End-to-End Pipeline
+Planned upgrades:
 
-Inference FPS
+* Pose estimation
+* Transformer-based video models
+* TensorRT optimization
+* Edge AI deployment
+* Cloud deployment
+* Mobile alerts
+* Audio understanding
+* Behavior anomaly prediction
+* Multi-camera synchronization
 
-~28 FPS
+---
 
-NVIDIA RTX 5060 Ti
+# 📚 Research References
 
-(Note: Metrics are preliminary and subject to change based on final hyperparameter tuning).
+## Animal Kingdom Dataset
 
-🛠️ 12. Engineering Practices & Scalability
-
-Decoupled Architecture: Using JSONL as an intermediary data exchange format allows the backend inference engine and the frontend UI to scale independently.
-
-Config-Driven Operations: All hyperparameters, threshold timings, and paths are isolated in system_config.yaml to prevent hard-coded magic numbers.
-
-Graceful Failure: Exception handling wrapping the CUDA tensors ensures that if an ID is lost, the buffer clears gracefully without crashing the pipeline.
-
-🔮 13. Future Improvements
-
-Pose Estimation Integration: Integrating HRNet or ViTPose to track specific anatomical keypoints (joints/limbs) for much finer-grained biomechanical anomaly detection.
-
-TensorRT Optimization: Exporting the YOLO and PyTorch models to TensorRT .engine formats to double the inference FPS and reduce GPU memory footprint.
-
-Cloud/Mobile Synchronization: Upgrading the local JSONL alert system to push notifications via Firebase or AWS SNS to veterinarians' mobile devices.
-
-Vision-Language Models: Exploring multimodal approaches (like zero-shot action recognition) to identify unseen behaviors without retraining.
-
-📚 14. Research References
-
-Ng, X. L., et al. (2022). "Animal Kingdom: A Large and Diverse Dataset for Animal Behavior Understanding." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). GitHub
-
-Jocher, G., et al. (2023). "YOLOv8." Ultralytics. GitHub
-
-Zhang, Y., et al. (2022). "ByteTrack: Multi-Object Tracking by Associating Every Detection Box." ECCV.
-
-Hara, K., et al. (2018). "Can Spatiotemporal 3D CNNs Retrace the History of 2D CNNs and ImageNet?" CVPR.
-
-📄 15. License & Citation
-
-Distributed under the MIT License. See LICENSE for more information.
-
-If you use NeuroWild-AI in your research or deployment, please cite this repository:
-
-@misc{neurowild_ai_2026,
-  author = {Your Name/Lab},
-  title = {NeuroWild-AI: Real-Time Deep Spatial-Temporal Animal Monitoring},
-  year = {2026},
-  publisher = {GitHub},
-  journal = {GitHub repository},
-  howpublished = {\url{[https://github.com/YourOrg/NeuroWild-AI](https://github.com/YourOrg/NeuroWild-AI)}}
+```bibtex
+@InProceedings{Ng_2022_CVPR,
+    author    = {Ng, Xun Long and Ong, Kian Eng and Zheng, Qichen and Ni, Yun and Yeo, Si Yong and Liu, Jun},
+    title     = {Animal Kingdom: A Large and Diverse Dataset for Animal Behavior Understanding},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    year      = {2022}
 }
-#   W i l d G u a r d  
- 
+```
+
+---
+
+# 🖼️ Demo Placeholders
+
+## Detection Demo
+
+<img src="assets/demo_detection.gif" width="800">
+
+---
+
+## Dashboard Demo
+
+<img src="assets/dashboard.png" width="800">
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+Possible contribution areas:
+
+* model optimization
+* new datasets
+* tracking improvements
+* dashboard enhancements
+* deployment pipelines
+* behavior analytics
+
+---
+
+# 📜 License
+
+This project is licensed under the MIT License.
+
+---
+
+# ✨ Project Vision
+
+WildGuard-AI aims to evolve into a scalable intelligent wildlife surveillance platform capable of supporting:
+
+* smart zoos
+* wildlife conservation
+* forest monitoring
+* endangered species tracking
+* AI-assisted ecological research
+
+---
+
+<div align="center">
+
+### 🧠 Understanding Animal Behavior Through Real-Time Video Intelligence
+
+</div>
